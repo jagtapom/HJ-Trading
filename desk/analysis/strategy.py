@@ -15,8 +15,8 @@ class Params:                       # defaults are the live rules; tuning only t
     vix_jump: float = 0.10
     stop_atr: float = 1.5
     reward_r: float = 2.5
-    first_close: time = time(9, 35)
-    last_close: time = time(14, 30)
+    first_close: time = time(9, 16)
+    last_close: time = time(15, 15)
     exit_time: time = time(15, 0)
 
 

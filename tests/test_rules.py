@@ -70,10 +70,10 @@ class EntryRuleTests(unittest.TestCase):
         self.assertTrue(run(frame(SHORT), 1).empty)
 
     def test_time_window(self):
-        early = pd.DatetimeIndex(["2026-12-30 09:20", "2026-12-30 09:25"])     # closes 09:30
-        late = pd.DatetimeIndex(["2026-12-30 14:25", "2026-12-30 14:30"])      # closes 14:35
-        first = pd.DatetimeIndex(["2026-12-30 09:25", "2026-12-30 09:30"])     # closes 09:35: allowed
-        last = pd.DatetimeIndex(["2026-12-30 14:20", "2026-12-30 14:25"])      # closes 14:30: allowed
+        early = pd.DatetimeIndex(["2026-12-30 09:05", "2026-12-30 09:10"])     # closes 09:10 and 09:15: rejected
+        late = pd.DatetimeIndex(["2026-12-30 15:15", "2026-12-30 15:20"])      # closes 15:20: rejected
+        first = pd.DatetimeIndex(["2026-12-30 09:11", "2026-12-30 09:16"])     # closes 09:16: allowed
+        last = pd.DatetimeIndex(["2026-12-30 15:05", "2026-12-30 15:10"])      # closes 15:15: allowed
         self.assertTrue(run(frame(LONG, idx=early), 1).empty)
         self.assertTrue(run(frame(LONG, idx=late), 1).empty)
         self.assertEqual(len(run(frame(LONG, idx=first), 1)), 1)
