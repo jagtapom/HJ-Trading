@@ -124,40 +124,41 @@ def snapshots():
                f"(every {C.SNAPSHOT_MINUTES} min in market hours)")
 
 
+st.markdown(
+    """
+    <style>
+    .hj-brand {
+        margin: 0 0 1.25rem 0;
+        padding: 1.25rem 1.6rem;
+        border: 1px solid rgba(77, 208, 225, 0.28);
+        border-radius: 16px;
+        background: linear-gradient(135deg, #0b1f33 0%, #123b52 55%, #0f766e 100%);
+        box-shadow: 0 10px 28px rgba(4, 24, 40, 0.22);
+    }
+    .hj-brand h1 {
+        margin: 0;
+        color: #f8fafc;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+    }
+    .hj-brand p {
+        margin: 0.45rem 0 0;
+        color: #b9e6ec;
+        font-size: 0.95rem;
+    }
+    </style>
+    <div class="hj-brand">
+        <h1>HJ-Trading</h1>
+        <p>Paper trading desk · research, risk, and market monitoring</p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
 t1, t2, t3, t4 = st.tabs(["Dashboard", "Journal", "Backtest", "Option simulator"])
 with t1:
-    st.markdown(
-        """
-        <style>
-        .hj-brand {
-            margin: 0 0 1.25rem 0;
-            padding: 1.25rem 1.6rem;
-            border: 1px solid rgba(77, 208, 225, 0.28);
-            border-radius: 16px;
-            background: linear-gradient(135deg, #0b1f33 0%, #123b52 55%, #0f766e 100%);
-            box-shadow: 0 10px 28px rgba(4, 24, 40, 0.22);
-        }
-        .hj-brand h1 {
-            margin: 0;
-            color: #f8fafc;
-            font-size: clamp(2rem, 4vw, 3rem);
-            font-weight: 800;
-            letter-spacing: 0.04em;
-            line-height: 1.1;
-        }
-        .hj-brand p {
-            margin: 0.45rem 0 0;
-            color: #b9e6ec;
-            font-size: 0.95rem;
-        }
-        </style>
-        <div class="hj-brand">
-            <h1>HJ-Trading</h1>
-            <p>Paper trading desk · research, risk, and market monitoring</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
     live(); snapshots()
 with t2:
     j = journal.load()
