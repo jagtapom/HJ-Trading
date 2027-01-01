@@ -23,6 +23,12 @@ Setup instructions are in `docs/SETUP.md`. Run the test suite with:
 - `desk/services` contains the journal, alerts, health checks, and audit log.
 - `desk/agents` contains the coordinator, snapshot recorder, monitor, and optional AI helpers.
 
+## Manual journal entries
+
+Open the **Journal** tab and expand **Add a manual trade to the journal**. Enter the symbol, side, quantity, entry, stop, target, trade type, horizon, and opening date. Option trades also require an expiry date. The form validates that the stop and target are on the correct side of the entry, calculates planned risk from the entry-stop distance, and saves the record to `journal.csv`.
+
+This feature records a trade that was taken outside an app-generated signal. It does not send an order to Upstox.
+
 ## Intraday rules
 
 A stock signal is considered only when all of these conditions pass:

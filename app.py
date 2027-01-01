@@ -162,6 +162,55 @@ with t1:
     live(); snapshots()
 with t2:
     j = journal.load()
+    with st.expander("Add a manual trade to the journal"):
+        st.caption("Use this for a trade you took outside an app-generated signal. This records the trade only and does not place an order.")
+        with st.form("manual_journal_entry"):
+            a, b, c, d = st.columns(4)
+            manual_symbol = a.text_input("Symbol", placeholder="SBIN or NIFTY 25000 CE 2027-01-05")
+            manual_side = b.selectbox("Side", ["BUY", "SELL"])
+            manual_kind = c.selectbox("Type", ["STOCK", "OPTION"])
+            manual_horizon = d.selectbox("Horizon", ["intraday", "swing"])
+            a, b, c, d = st.columns(4)
+            manual_qty = a.number_input("Quantity", min_value=1, value=1, step=1)
+            manual_entry = b.number_input("Entry price", min_value=0.01, value=100.0, step=0.05)
+            manual_stop = c.number_input("Stop price", min_value=0.01, value=95.0, step=0.05)
+            manual_target = d.number_input("Target price", min_value=0.01, value=110.0, step=0.05)
+            a, b, c = st.columns(3)
+            manual_opened = a.date_input("Opened", value=now().date())
+            manual_group = b.text_input("Risk group (optional)", placeholder="bank, it, index")
+            manual_expiry = c.text_input("Expiry (options, YYYY-MM-DD)")
+            save_manual = st.form_submit_button("Save manual trade")
+        if save_manual:
+            direction = 1 if manual_side == "BUY" else -1
+            if not manual_symbol.strip():
+                st.error("Enter a symbol.")
+            elif direction * (manual_entry - manual_stop) <= 0:
+                st.error("The stop must be below entry for BUY or above entry for SELL.")
+            elif direction * (manual_target - manual_entry) <= 0:
+                st.error("The target must be above entry for BUY or below entry for SELL.")
+            elif manual_kind == "OPTION" and not manual_expiry.strip():
+                st.error("Enter an expiry date for an option trade.")
+            else:
+                expiry = manual_expiry.strip() or None
+                if expiry:
+                    try:
+                        expiry = str(pd.Timestamp(expiry).date())
+                    except Exception:
+                        expiry = None
+                        st.error("Expiry must use YYYY-MM-DD format.")
+                if manual_kind != "OPTION": expiry = None
+                if manual_kind == "OPTION" and expiry is None:
+                    st.stop()
+                journal.add({
+                    "symbol": manual_symbol.strip().upper(), "side": manual_side,
+                    "qty": int(manual_qty), "entry": float(manual_entry),
+                    "stop": float(manual_stop), "target": float(manual_target),
+                    "risk": round(abs(manual_entry - manual_stop) * manual_qty, 2),
+                    "opened": str(manual_opened), "horizon": manual_horizon,
+                    "kind": manual_kind, "group": manual_group.strip(), "expiry": expiry,
+                })
+                st.success("Manual trade added to the journal.")
+                st.rerun()
     st.dataframe(j, hide_index=True)
     openj = j[j.closed.isna()]
     if len(openj):
