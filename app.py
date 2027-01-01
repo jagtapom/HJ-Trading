@@ -107,7 +107,11 @@ def live():
                          "stop": sig["stop"], "target": sig["target"], "risk": sig["planned_risk"],
                          "opened": str(t.date()), "horizon": "intraday", "kind": "STOCK", "group": sig["group"]})
             st.rerun()
-    if not res["signals"]: st.info("No setup on the last closed candle.")
+    if not res["signals"]:
+        st.info("No setup on the last closed candle.")
+        if res.get("near_misses"):
+            with st.expander("Why the latest candles did not qualify"):
+                st.dataframe(pd.DataFrame(res["near_misses"]), hide_index=True)
     st.caption(f"Updated {t:%H:%M:%S} IST")
 
 

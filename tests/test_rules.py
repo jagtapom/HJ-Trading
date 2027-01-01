@@ -69,6 +69,13 @@ class EntryRuleTests(unittest.TestCase):
         self.assertTrue(run(frame(LONG), -1).empty)
         self.assertTrue(run(frame(SHORT), 1).empty)
 
+    def test_near_misses_explain_failed_checks(self):
+        with patch.object(strategy, "features", side_effect=lambda df: df.copy()):
+            misses = strategy.near_misses(frame(LONG, vr=1.0), pd.Series(1.0, index=IDX))
+        buy = next(r for r in misses if r["side"] == "BUY")
+        self.assertIn("volume below threshold", buy["failed_checks"])
+        self.assertLess(buy["passed"], buy["total"])
+
     def test_time_window(self):
         early = pd.DatetimeIndex(["2026-12-30 09:05", "2026-12-30 09:10"])     # closes 09:10 and 09:15: rejected
         late = pd.DatetimeIndex(["2026-12-30 15:15", "2026-12-30 15:20"])      # closes 15:20: rejected

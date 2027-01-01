@@ -84,3 +84,44 @@ def signals(df, state, p=P):
         s["target"] = s.close + side*p.reward_r*p.stop_atr*s.atr
         out.append(s)
     return pd.concat(out).sort_index()
+
+
+def near_misses(df, state, p=P):
+    """Explain which entry checks failed on the latest closed candle.
+
+    This is diagnostic context only. It never creates a trade signal or changes risk limits.
+    """
+    f = features(df)
+    if f.empty: return []
+    last = f.iloc[-1]
+    close_time = (f.index[-1] + pd.Timedelta(minutes=5)).time()
+    mkt = state.reindex(f.index).fillna(0).iloc[-1]
+    previous = f.close.iloc[-2] if len(f) > 1 else np.nan
+    rows = []
+    for side, lv1, lv2, (lo, hi), label in (
+        (1, "orh", "pdh", p.rsi_long, "BUY"),
+        (-1, "orl", "pdl", p.rsi_short, "SELL"),
+    ):
+        failed = []
+        checks = [
+            (p.first_close <= close_time <= p.last_close, "outside signal time"),
+            (pd.notna(last.vr) and last.vr >= p.vol_ratio, "volume below threshold"),
+            (pd.notna(last.dopen) and pd.notna(last.pdc) and abs(last.dopen / last.pdc - 1) <= p.max_gap,
+             "opening gap above limit"),
+            (mkt == side, "market filter disagrees"),
+            (last.trend == side, "15-minute trend disagrees"),
+            (pd.notna(last.vwap) and side * (last.close - last.vwap) > 0, "wrong side of VWAP"),
+            (pd.notna(last.rsi) and lo <= last.rsi <= hi, "RSI outside range"),
+            (pd.notna(last["hist"]) and side * last["hist"] > 0, "MACD histogram disagrees"),
+        ]
+        breakout = False
+        for level in (lv1, lv2):
+            value = last.get(level)
+            if pd.notna(value) and pd.notna(previous):
+                breakout = breakout or (side * (last.close - value) > 0 and side * (previous - value) <= 0)
+        checks.append((breakout, "no opening-range or previous-day breakout"))
+        for passed, reason in checks:
+            if not passed: failed.append(reason)
+        rows.append({"side": label, "candle": f.index[-1], "passed": len(checks) - len(failed),
+                     "total": len(checks), "failed_checks": "; ".join(failed) or "All checks passed"})
+    return sorted(rows, key=lambda r: (-r["passed"], r["side"]))

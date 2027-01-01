@@ -29,6 +29,12 @@ Open the **Journal** tab and expand **Add a manual trade to the journal**. Enter
 
 This feature records a trade that was taken outside an app-generated signal. It does not send an order to Upstox.
 
+## Learning / Rule Feedback
+
+The Dashboard explains near-miss candles when no stock passes all entry checks. It shows the checks that failed for each side, such as volume, VWAP, RSI, trend, market filter, or breakout.
+
+The Performance page summarizes closed manual trades by side and symbol. After at least 20 closed trades, the **Analyze rule candidates** button runs the existing historical tuning process and shows candidates that also have positive results in the unseen period. These candidates require manual review before `Params` is changed. The application never silently retrains itself or overrides the risk engine.
+
 ## Intraday rules
 
 A stock signal is considered only when all of these conditions pass:

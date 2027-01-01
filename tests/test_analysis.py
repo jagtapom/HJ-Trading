@@ -1,7 +1,7 @@
 import os, tempfile, unittest
 from unittest.mock import patch
 import numpy as np, pandas as pd, requests
-from desk.analysis import backtest, patterns, performance, regime, sentiment, swing
+from desk.analysis import backtest, feedback, patterns, performance, regime, sentiment, swing
 from desk.core.risk import Limits
 from desk.data import news
 
@@ -127,6 +127,18 @@ class PerformanceTests(unittest.TestCase):
         self.assertEqual(performance.breakdown(j, "symbol").loc["A", "net_pnl"], 200.0)
         self.assertEqual(performance.equity_curve(j, 1000).tolist(), [1200.0, 1100.0, 1000.0])
         self.assertEqual(performance.stats(j.iloc[3:]), {"trades": 0})
+
+    def test_feedback_waits_for_minimum_sample(self):
+        j = pd.DataFrame({"symbol": ["A"], "side": ["BUY"], "risk": [100.0],
+                          "pnl": [50.0], "closed": ["2026-12-30"], "horizon": ["intraday"],
+                          "kind": ["STOCK"]})
+        report = feedback.closed_report(j, minimum=2)
+        self.assertFalse(report["ready"])
+        self.assertEqual(report["remaining"], 1)
+
+    def test_feedback_filters_unseen_candidates(self):
+        tuning = pd.DataFrame({"late_trades": [5, 2], "late_pnl": [100, 200], "late_pf": [1.4, 2.0]})
+        self.assertEqual(len(feedback.viable_tuning_candidates(tuning)), 1)
 
 
 class TuningTests(unittest.TestCase):

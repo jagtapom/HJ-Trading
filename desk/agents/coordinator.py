@@ -3,7 +3,7 @@ Option research: chain -> range -> snapshot -> audit. Agents inform; the risk en
 from datetime import date
 from .. import config as C
 from ..analysis import regime
-from ..analysis.strategy import market, signals
+from ..analysis.strategy import market, near_misses, signals
 from ..core.risk import Idea, check
 from ..data import upstox
 from ..options import chain
@@ -32,10 +32,16 @@ def scan(frames, nifty, vix, acct, lim, now, groups=None, logged=None):
     index_problems = health.problems(nifty, now, name="Nifty") + health.problems(vix, now, name="VIX")
     state = market(nifty, vix)
     reg, reg_why = regime.label(nifty, vix)
-    rows = []
+    rows, misses = [], []
     for sym, df in frames.items():
         sig = signals(df, state)
-        if sig.empty or sig.index[-1] != df.index[-1]: continue
+        if sig.empty or sig.index[-1] != df.index[-1]:
+            try:
+                for miss in near_misses(df, state):
+                    misses.append({"symbol": sym, **miss})
+            except Exception:
+                pass
+            continue
         s = sig.iloc[-1]
         problems = index_problems + health.problems(df, now, name=sym)
         acct.data_ok = not problems
@@ -56,4 +62,5 @@ def scan(frames, nifty, vix, acct, lim, now, groups=None, logged=None):
             audit.log("signal", regime=reg, **{k: v for k, v in row.items() if k != "features"})
         rows.append(row)
     return {"state": int(state.iloc[-1]), "regime": reg, "regime_reason": reg_why,
-            "data_problems": index_problems, "signals": rows}
+            "data_problems": index_problems, "signals": rows,
+            "near_misses": sorted(misses, key=lambda r: (-r["passed"], r["symbol"], r["side"]))}
